@@ -144,6 +144,10 @@ ul.tick li .ic{color:var(--ok)}ul.tick li.no{color:#94a3b8}ul.tick li.no .ic{col
 @media(max-width:860px){.bl{grid-template-columns:1fr}}
 #wires path{stroke-width:2}
 @media(min-width:861px){.map>div:nth-of-type(1){position:sticky;top:66px;align-self:start}}
+@media(min-width:861px){#s5 .gs>.card:first-child{position:sticky;top:66px;align-self:start}}
+.wh3{margin:22px 0 8px;font-size:16px}#wout table{font-size:13.5px}#wout td.mono{white-space:nowrap;color:var(--mute)}
+#wout tr.subr td{background:#fafbfc;color:var(--mute);font-size:12.5px;padding-top:4px;padding-bottom:4px}#wout tr.subr b{color:var(--ink)}
+#wout .tag{white-space:nowrap}
 .bsec{display:flex;align-items:baseline;gap:9px;margin:22px 0 10px;padding:10px 13px;border-radius:12px;font-weight:700;font-size:15px;position:relative;z-index:2}
 .bsec:first-child{margin-top:0}.bsec .ic{align-self:center;font-size:17px}.bsec small{font-weight:500;font-size:13px;opacity:.75}
 .bsec.P{background:#e9edf3;color:var(--ink)}.bsec.M{background:var(--erp-bg);color:#9a3412}.bsec.O{background:var(--gap-bg);color:#5b21b6}
@@ -248,7 +252,7 @@ select{border-radius:10px;padding:9px 10px}
 <section id="s5" data-ic="ruler" data-t="Özel ölçü">
   <div class="kicker">4 · Özel ölçü</div>
   <h2>Müşteri 240 cm yerine başka bir genişlik isterse?</h2>
-  <p class="hint">Genişliği değiştirin. Varyant değişiminden farkı: burada <b>kod değil miktar</b> değişir, ölçüsü adına yazılmış parçalar için de <b>yeni stok kartı</b> gerekir.</p>
+  <p class="hint">Genişliği değiştirin. Varyant değişiminden farkı: burada <b>kod değil miktar</b> değişir. Aşağıda yeni reçetenin malzeme ve işçilik satırları tek tek hesaplanıyor.</p>
   <div class="grid gs">
     <div class="card">
       <label class="f"><span>Konsol genişliği</span>
@@ -262,8 +266,9 @@ select{border-radius:10px;padding:9px 10px}
       <div id="walerts"></div>
     </div>
     <div class="card">
-      <table><thead><tr><th>Reçete satırı</th><th>240 cm</th><th id="wh">Seçilen</th><th>Ne olur</th></tr></thead><tbody id="wt"></tbody></table>
-      <p class="note">Hesap kabadır: yalnız konsolun boyunca uzanan parçalar orantılandı (üst tablada 2 × boy × 0,5 m hesabı reçeteyle tutuyor). Hangi bölmenin uzayacağı bir tasarım kararıdır; reçeteden çıkmaz.</p>
+      <div class="note" style="margin-bottom:6px">Fazla (ya da eksik) genişlik hangi bölmeye verilir? Bu bir tasarım kararı; seçin, reçete ona göre hesaplansın.</div>
+      <div class="seg" id="wsec"><button data-s="m" class="on">Orta bölme (porselen arkalı)</button><button data-s="r">Sağ blok</button><button data-s="l">Sol blok</button></div>
+      <div id="wout"></div>
     </div>
   </div>
 
@@ -488,31 +493,62 @@ function variant(){const ch=new Set(),why=[];
 
 /* 5: custom size */
 const f=(x,d=2)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
-function size(){const W=+$('#w').value,L=W*10-104,L0=2296,k=L/L0,std=W===240||W===200;
-  $('#wv').textContent=W;$('#tl').textContent=L;$('#wh').textContent=W+' cm';
-  $('#tbar').style.width=Math.min(100,L/3600*100)+'%';
-  const T=(a,b,c,t,cls)=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}</td><td><span class="tag ${cls}">${ic({'t-ok':'check','t-warn':'alert','t-gap':'hash'}[cls])}${t}</span></td></tr>`;
-  const same=W===240, por=(L/1000*0.5+0.72)*1.1;
-  $('#wt').innerHTML=
-   T('Üst tabla porseleni <span class="mono">150.14.1351</span>','2296×500 mm',L+'×500 mm',same?'aynı kod':'yeni stok kartı',same?'t-ok':'t-warn')+
-   T('Porselen plaka tüketimi','2,05 m²',f(por)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
-   T('Alt-üst tabla MDF 18 mm (2 adet)','2,30 m²',f(2.296*k)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
-   T('Tabla kalınlaştırma MDF','0,73 m²',f(0.7324*k)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
-   T('Tabla kenar bandı','9,18 m',f(9.184*k)+' m',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
-   T('Tabla boyası (ara reçete)','2,30 m²',f(2.296*k)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
-   T('Alt destek demiri <span class="mono">150.07.00606</span>','2294 mm',(L-2)+' mm',same?'aynı kod':'yeni stok kartı',same?'t-ok':'t-warn')+
-   T('Tabla parça kodları <span class="mono">…0000.101/.102</span>','—','—',same?'aynı kod':'yeni yarı mamul kodu',same?'t-ok':'t-warn')+
-   T('Bölmeler, kapaklar, cam raflar','—','—',same?'aynı':'tasarım kararı: hangisi uzar?',same?'t-ok':'t-warn')+
-   T('Ambalaj (karton, köşe koruyucu)','—','—',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
-   T('Menteşe, minifix, ayak metali, operasyonlar','—','—','değişmez (varsayım)','t-mute')+
-   T('Satış fiyatı (CRM)','200.000 TRY',same?'200.000 TRY':'kural yok',same?'aynı':'bu üründe ölçüye bağlı fiyat tanımlı değil',same?'t-ok':'t-warn');
+let wsec='m';
+function size(){const W=+$('#w').value,L=W/100-0.104,d=L-2.296,k=L/2.296,same=Math.abs(d)<1e-9,mm=x=>Math.round(x*1000);
+  $('#wv').textContent=W;$('#tl').textContent=mm(L);$('#tbar').style.width=Math.min(100,mm(L)/3600*100)+'%';
+  /* boya ara reçetesi: reçetedeki kg/m2 oranları */
+  const PAINT=[['150.22.02001','Akrilik dolgu',.18],['150.22.01009','Akrilik mat',.142],['150.22.05003','Pelesenk zemin rengi',.09],['150.22.01018','Pelesenk pas',.085],['150.22.04005','Selülozik tiner',.075],['150.22.03003','Mat sertleştirici',.075]];
+  /* her ölçüde boyla uzayanlar: .101 tabla, .102 kalınlaştırma, .103 arka pano */
+  let dM=d+4*d*0.0655+1.02*(k-1), dB=4*d+2*d, dP=d+1.02*(k-1), dPor=1.1*0.5*d, secW;
+  const cards=[['150.14.1351','Üst tabla porseleni','2296×500×6',mm(L)+'×500×6'],['150.07.00606','Alt destek demiri','2294×170×50',(mm(L)-2)+'×170×50']];
+  const parts=[['.101','Alt-üst tabla (2 adet)','2296 mm',mm(L)+' mm'],['.102','Alt-üst tabla kalınlaştırma (2 adet)','2296 mm',mm(L)+' mm'],['.103','Arka pano','2296 mm',mm(L)+' mm']];
+  const unknown=['Ambalaj (karton, şilte, köşe koruyucu, koli bandı): miktar artar, ama kuralı reçetede yok.','Minifix, kavela, vida adetleri: boy uzayınca artıp artmadığı reçeteden anlaşılmıyor; aynı kaldığı varsayıldı.','Satış fiyatı: bu üründe ölçüye bağlı fiyat kuralı tanımlı değil (CRM 200.000 TRY gösterir).'];
+  if(wsec==='m'){secW=.802+d;dM+=.424*d;dB+=2*d;dP+=.424*d;dPor+=1.1*(.474+.424)*d;
+    cards.push(['150.14.1352','Arka porselen','474×802×6','474×'+mm(secW)+'×6'],['150.14.1353','Raf porseleni','424×802×6','424×'+mm(secW)+'×6']);
+    parts.push(['.104','Orta raf','802 mm',mm(secW)+' mm'])}
+  else{const R=wsec==='r',w0=R?.94:.469;secW=(R?.885:.424)+d;dM+=.9*d;dB+=4*d;dP+=.9*d;
+    cards.push(R?['150.21.00122','Sağ füme cam raf','885×450×8',mm(secW)+'×450×8']:['150.21.00121','Sol füme cam raf','424×450×8',mm(secW)+'×450×8']);
+    parts.push([R?'.108':'.106',(R?'Sağ':'Sol')+' blok alt-üst tabla (2 adet)','≈'+mm(w0)+' mm','≈'+mm(w0+d)+' mm']);
+    unknown.unshift('Kapaklar (.109, 3 adet): blok genişleyince kapak genişler mi, sayısı mı artar? Tasarım kararı; hesaba katılmadı.')}
+  const dG=.0082*dB;
+  const diff=(b,x,u,dec)=>same||Math.abs(x)<5e-4?'<span class="tag t-ok">'+ic('check')+'aynı</span>':'<span class="tag '+(x>0?'t-gap':'t-crm')+'">'+(x>0?'+':'−')+f(Math.abs(x),dec)+' '+u+' · %'+f(Math.abs(x/b*100),0)+'</span>';
+  const row=(c,n,u,b,x,dec=2,sub)=>`<tr${sub?' class="subr"':''}><td class="mono">${c}</td><td>${n}</td><td class="n">${f(b,dec)} ${u}</td><td class="n"><b>${f(b+x,dec)} ${u}</b></td><td>${diff(b,x,u,dec)}</td></tr>`;
+  const head=a=>`<table><thead><tr><th>Kod</th><th>${a}</th><th>240 cm</th><th>${W} cm</th><th>Fark</th></tr></thead><tbody>`;
+  let h='';
+  h+='<h3 class="wh3">'+ic('layers')+'Malzeme: miktarı değişen satırlar</h3>'+head('Malzeme')
+   +row('150.02.00190','MDF 18 mm ABD freze meşe (astar suyuna)','m²',6.4004,dM)
+   +row('150.05.00025','Ahşap kenar bandı meşe','m',38.522,dB)
+   +row('150.14.1375','Calacatta Viola porselen plaka','m²',2.0548,dPor)
+   +row('150.15.00014','Hotmelt tutkal','kg',.3012,dG,3)
+   +row('151.00.100','Pelesenk pas boya (ara reçete)','m²',9.268,dP)
+   +PAINT.map(p=>row(p[0],'↳ '+p[1],'kg',p[2]*9.268,p[2]*dP,3,1)).join('')+'</tbody></table>'
+   +'<p class="note">Değişmeyenler: MDF 12 mm, MDF 25 mm ham, MDF 18 mm meşe suyuna (kapaklar), kaplama, menteşe, ayak metalleri'+(wsec==='m'?', cam raflar':'')+'.</p>';
+  h+='<h3 class="wh3">'+ic('tag')+'Yeni stok kartı gereken parçalar</h3><table><thead><tr><th>Bugünkü kod</th><th>Parça</th><th>240 cm ölçüsü</th><th>'+W+' cm ölçüsü</th><th>Ne olur</th></tr></thead><tbody>'
+   +cards.map(c=>`<tr><td class="mono">${c[0]}</td><td>${c[1]}</td><td class="n">${c[2]}</td><td class="n"><b>${same?c[2]:c[3]}</b></td><td>${same?'<span class="tag t-ok">'+ic('check')+'aynı kod</span>':'<span class="tag t-warn">'+ic('alert')+'yeni hammadde kartı</span>'}</td></tr>`).join('')
+   +parts.map(c=>`<tr><td class="mono">…0000${c[0]}</td><td>${c[1]}</td><td class="n">${c[2]}</td><td class="n"><b>${same?c[2]:c[3]}</b></td><td>${same?'<span class="tag t-ok">'+ic('check')+'aynı kod</span>':'<span class="tag t-warn">'+ic('alert')+'yeni yarı mamul kodu</span>'}</td></tr>`).join('')
+   +'</tbody></table><p class="note">Bu parçaların ölçüsü stok adına yazılı olduğu için ERP\'de aynı kodla kullanılamaz. Diğer '+(17-parts.length)+' panel parçası ve kodları değişmez.</p>';
+  const lrow=(c,n,drv,u,b,x)=>`<tr><td class="mono">${c}</td><td>${n}</td><td>${drv}</td><td class="n">${f(b)} ${u}</td><td class="n"><b>${f(b+x)} ${u}</b></td><td>${diff(b,x,u,2)}</td></tr>`;
+  const fix=(c,n,drv)=>`<tr><td class="mono">${c}</td><td>${n}</td><td>${drv}</td><td class="n">45 parça</td><td class="n"><b>45 parça</b></td><td><span class="tag t-mute">${ic('minus')}adet aynı, parça ${same?'aynı':(d>0?'uzar':'kısalır')}</span></td></tr>`;
+  h+='<h3 class="wh3">'+ic('flow')+'İşçilik: operasyonların iş yükü</h3><table><thead><tr><th>Kod</th><th>Operasyon</th><th>İş yükünü belirleyen</th><th>240 cm</th><th>'+W+' cm</th><th>Fark</th></tr></thead><tbody>'
+   +lrow('100','Panel kesim','kesilen levha','m²',9.8824,dM)
+   +lrow('101','Panel bantlama','bantlanan kenar','m',38.522,dB)
+   +lrow('111','Panel kalınlaştırma','tabla çerçevesi boyu','m',9.184,4*d)
+   +lrow('106','El zımpara','zımparalanan yüzey','m²',9.268,dP)
+   +lrow('108','Boyahane','boyanan yüzey','m²',9.268,dP)
+   +fix('102 · 105 · 103','Delik, 45 yatar, freze','parça sayısı')+fix('109','Montaj','parça sayısı')+fix('110','Ambalaj','paket sayısı')
+   +'</tbody></table><div class="alert a-warn">'+ic('alert')+'<span><b>İşçilik süre ve tutar olarak hesaplanamıyor.</b> Reçetede 11 operasyonun hepsinin miktarı 0; süre (dk) ya da birim maliyet yazılmamış. Yukarıdaki sayılar süre değil, işin büyüklüğü. Modis operasyon başına birim süre verirse (dk/m², dk/m) aynı tablo dakika ve TL olarak hesaplanır.</span></div>';
+  h+='<h3 class="wh3">'+ic('help')+'Reçeteden hesaplanamayanlar</h3><ul>'+unknown.map(u=>'<li>'+u+'</li>').join('')+'</ul>'
+   +'<p class="note">Hesap reçetedeki oranlardan türetildi: tabla alanı = boy × 0,5 m × 2; boya kimyasalları m² başına sabit kg; porselen plakada %10 fire. Bölme ölçüleri (802, 885, 424 mm) porselen ve cam raf adlarından alındı; blok tabla boyları (≈940, ≈469 mm) alandan türetilmiş varsayımdır.</p>';
+  $('#wout').innerHTML=h;
   let a='';
   if(same)a='<div class="alert a-ok">Standart ölçü: tablodaki reçete aynen geçerli.</div>';
-  else if(W===200)a='<div class="alert a-ok">200 cm CRM\'de ayrı bir standart ürün. Kendi reçetesi ERP\'de olmalı; burada gösterilen yalnız orantıdır.</div>';
-  else a='<div class="alert a-warn">Standart dışı ölçü: en az 3 yeni stok kartı ve yeniden hesaplanmış miktarlar gerekir. CRM bugün bu bilgiyi üretemez.</div>';
-  if(L>2800)a+='<div class="alert a-warn">Tabla boyu 2800 mm\'yi geçti: reçetedeki MDF plakası 210×280 cm. Tabla tek parça çıkmaz, ekli tasarım gerekir.</div>';
-  if(L>3200)a+='<div class="alert a-warn">Tabla boyu 3200 mm\'yi geçti: porselen plaka 1600×3200 mm. Porselen de tek parça çıkmaz.</div>';
+  else if(W===200)a='<div class="alert a-ok">200 cm CRM\'de ayrı bir standart ürün. Kendi reçetesi ERP\'de olmalı; burada gösterilen yalnız hesaptır.</div>';
+  else a='<div class="alert a-warn">Standart dışı ölçü: '+cards.length+' yeni hammadde kartı, '+parts.length+' yeni yarı mamul kodu ve yeniden hesaplanmış miktarlar gerekir. CRM bugün bu bilgiyi üretemez.</div>';
+  if(secW<.3)a+='<div class="alert a-warn">Seçilen bölme '+mm(secW)+' mm\'ye düşüyor. Bu ölçü yalnız bu bölme daraltılarak karşılanamaz; başka bölme seçin.</div>';
+  if(L>2.8)a+='<div class="alert a-warn">Tabla boyu 2800 mm\'yi geçti: reçetedeki MDF plakası 210×280 cm. Tabla tek parça çıkmaz, ekli tasarım gerekir.</div>';
+  if(L>3.2)a+='<div class="alert a-warn">Tabla boyu 3200 mm\'yi geçti: porselen plaka 1600×3200 mm. Porselen de tek parça çıkmaz.</div>';
   $('#walerts').innerHTML=a;$$('#walerts .alert').forEach(x=>x.innerHTML=ic(x.classList.contains('a-ok')?'check':'alert')+'<span>'+x.innerHTML+'</span>')}
+$$('#wsec button').forEach(b=>b.onclick=()=>{wsec=b.dataset.s;$$('#wsec button').forEach(x=>x.classList.toggle('on',x===b));size()});
 $('#w').oninput=size;size();
 
 const LV=[
