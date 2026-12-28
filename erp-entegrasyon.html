@@ -143,6 +143,10 @@ ul.tick li .ic{color:var(--ok)}ul.tick li.no{color:#94a3b8}ul.tick li.no .ic{col
 .bl{border-radius:9px;padding:6px 10px;grid-template-columns:200px 1fr 80px}
 @media(max-width:860px){.bl{grid-template-columns:1fr}}
 #wires path{stroke-width:2}
+.bl.exp{cursor:pointer;border-color:#c9d2e0}.bl.exp:hover{border-color:var(--crm)}
+.bl.exp .nm small,.bl.sub .nm small{color:var(--mute);font-size:12px}.bl.exp .nm small{color:var(--crm);font-weight:600}
+.chev{display:inline-block;margin-right:6px;color:var(--crm);transition:transform .15s}.bl.exp.open .chev{transform:rotate(90deg)}
+.kids{margin:2px 0 6px 18px;padding-left:10px;border-left:2px solid var(--line)}.bl.sub{background:#fafbfc;font-size:13px}@media(min-width:861px){.bl.sub{grid-template-columns:110px 1fr 70px}}
 input[type=range]{accent-color:var(--crm)}
 select{border-radius:10px;padding:9px 10px}
 .alert{display:flex;gap:9px;align-items:flex-start;border-radius:12px}.alert .ic{margin-top:.12em}
@@ -354,7 +358,7 @@ image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.1',
 coins:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5v11',
 house:'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10',
 hash:'M5 9h14M5 15h14M10 4 8 20M16 4l-2 16',
-minus:'M6 12h12'};
+minus:'M6 12h12',chev:'M9 6l6 6-6 6'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(IC[n]||IC.minus)+'"/></svg>';
 $$('i[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 $$('.tag.t-crm').forEach(e=>e.insertAdjacentHTML('afterbegin',ic('users')));
@@ -423,7 +427,7 @@ const B=[
  ['Metal',[['150.07.00653','AYAK ÜST METALİ 500×104×108 MTX 08K PİRİNÇ','1 ADET',['ms','mr']],
            ['150.07.00654','AYAK ALT METALİ 500×52×6 MTX 08K PİRİNÇ','1 ADET',['ms','mr']],
            ['150.07.00606','ALT DESTEK DEMİRİ 2294×170×50 SİYAH','1 ADET',[]]]],
- ['CRM\'de karşılığı olmayanlar',[['151.02.…0000.1xx','17 panel parçası (adetleriyle)','45 ADET',[]],
+ ['CRM\'de karşılığı olmayanlar',[['151.02.…0000.1xx','17 panel parçası <small>· aç</small>','45 ADET',[],[['…0000.101','ALT-ÜST TABLA <small>· Excel satır 89</small>','2 ADET'],['…0000.102','ALT-ÜST TABLA KALINLAŞTIRMA <small>· Excel satır 36</small>','2 ADET'],['…0000.103','ARKA PANO <small>· Excel satır 144</small>','1 ADET'],['…0000.104','ORTA RAF <small>· Excel satır 128</small>','1 ADET'],['…0000.105','SOL BLOK SAĞ-SOL YAN <small>· Excel satır 15</small>','2 ADET'],['…0000.106','SOL BLOK ALT-ÜST TABLA <small>· Excel satır 110</small>','2 ADET'],['…0000.107','SAĞ BLOK SAĞ-SOL YAN <small>· Excel satır 164</small>','2 ADET'],['…0000.108','SAĞ BLOK ALT-ÜST TABLA <small>· Excel satır 44</small>','2 ADET'],['…0000.109','SAĞ-SOL KAPAK <small>· Excel satır 62</small>','3 ADET'],['…0000.110','SAĞ-SOL YAN 13 MM KALINLAŞTIRMA <small>· Excel satır 186</small>','4 ADET'],['…0000.111','SAĞ-SOL YAN 25 MM YAN KALINLAŞTIRMA <small>· Excel satır 206</small>','4 ADET'],['…0000.112','SAĞ-SOL YAN 25 MM ALT-ÜST KALINLAŞTIRMA <small>· Excel satır 85</small>','4 ADET'],['…0000.113','SAĞ-SOL YAN 25 MM ORTA KALINLAŞTIRMA <small>· Excel satır 32</small>','2 ADET'],['…0000.114','SAĞ-SOL DİKME 13 MM KALINLAŞTIRMA <small>· Excel satır 211</small>','4 ADET'],['…0000.115','SAĞ-SOL DİKME 25 MM YAN KALINLAŞTIRMA <small>· Excel satır 232</small>','4 ADET'],['…0000.116','SAĞ-SOL DİKME 25 MM ALT-ÜST KALINLAŞTIRMA <small>· Excel satır 182</small>','4 ADET'],['…0000.117','SAĞ-SOL DİKME 25 MM ORTA KALINLAŞTIRMA <small>· Excel satır 81</small>','2 ADET']]],
            ['100 – 113','11 operasyon: KESİM, BANTLAMA, DELİK, BOYAHANE, MONTAJ…','92 satır',[]],
            ['150.02.00020','MDF 25 MM HAM (kalınlaştırma)','0,48 M2',[]],
            ['150.21.…','Füme cam raflar (2 kalem)','2 ADET',[]],
@@ -432,7 +436,7 @@ const B=[
            ['150.20.…','Ambalaj: karton, strafor, köşe koruyucu (7 kalem)','—',[]]]],
 ];
 function renderBom(box){box.innerHTML='';B.forEach(g=>{const d=el('div','bomg');d.appendChild(el('h4','',ic({Mamul:'box',Porselen:'grid','Ahşap levha':'layers',Boya:'droplet',Metal:'nut'}[g[0]]||'ban')+g[0]));
-  g[1].forEach(l=>{const r=el('div','bl','<span class="mono">'+l[0]+'</span><span class="nm">'+l[1]+'</span><span class="q">'+l[2]+'</span>');r._links=l[3];d.appendChild(r)});box.appendChild(d)})}
+  g[1].forEach(l=>{const r=el('div','bl','<span class="mono">'+l[0]+'</span><span class="nm">'+l[1]+'</span><span class="q">'+l[2]+'</span>');r._links=l[3];d.appendChild(r);if(l[4]){r.classList.add('exp');r.setAttribute('role','button');r.tabIndex=0;r.querySelector('.nm').insertAdjacentHTML('afterbegin','<span class="chev">'+ic('chev')+'</span>');const k=el('div','kids');k.hidden=true;l[4].forEach(c=>{const x=el('div','bl sub','<span class="mono">'+c[0]+'</span><span class="nm">'+c[1]+'</span><span class="q">'+c[2]+'</span>');x._links=[];k.appendChild(x)});d.appendChild(k);const t=()=>{k.hidden=!k.hidden;r.classList.toggle('open',!k.hidden);r.querySelector('.nm small').textContent=k.hidden?'· aç':'· kapat';wires()};r.onclick=t;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}});box.appendChild(d)})}
 renderBom($('#bom'));renderBom($('#bom2'));
 
 /* 3: mapping */
