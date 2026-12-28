@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Modis: Sugar CRM ile ERP arasındaki veri ilişkisi</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1d2430; --mute:#5d6878; --line:#e2ddd2;
+  --crm:#2563a8; --crm-bg:#e8f0fa; --erp:#b45309; --erp-bg:#fdf0dc;
+  --ok:#197a4b; --ok-bg:#e3f4ea; --warn:#b42318; --warn-bg:#fde8e6; --gap:#6b4fa8; --gap-bg:#efeaf9;
+  --hl:#ffe08a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+nav{position:sticky;top:0;z-index:20;background:rgba(246,244,239,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 16px;overflow-x:auto;align-items:center}
+nav b{margin-right:12px;white-space:nowrap;font-size:14px}
+nav button{border:0;background:none;padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+nav button:hover{background:#ebe7dd}
+nav button.on{background:var(--ink);color:#fff}
+section{min-height:calc(100vh - 49px);padding:40px 24px 56px;max-width:1180px;margin:0 auto;scroll-margin-top:49px}
+h1{font-size:44px;line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:30px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 8px}
+.lead{font-size:19px;color:var(--mute);max-width:760px;margin:0 0 24px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:16px}
+.gs{grid-template-columns:320px minmax(0,1fr)}.gs>*{min-width:0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4,.gs{grid-template-columns:1fr}.card{overflow-x:auto}h1{font-size:32px}h2{font-size:24px}}
+.stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}
+.stat span{color:var(--mute);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.t-crm{background:var(--crm-bg);color:var(--crm)}.t-erp{background:var(--erp-bg);color:var(--erp)}
+.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-gap{background:var(--gap-bg);color:var(--gap)}
+.t-mute{background:#eeeae1;color:var(--mute)}
+.seg{display:inline-flex;background:#e9e5db;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.note{font-size:13px;color:var(--mute)}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 14px}
+/* field compare */
+.frow{display:grid;grid-template-columns:1fr 150px 1fr;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);transition:opacity .2s}
+.frow:first-child{border-top:0}
+.frow .mid{text-align:center;font-weight:600;font-size:14px}
+.frow .side{font-size:14px;border-radius:8px;padding:6px 10px;min-height:34px}
+.frow .c{background:var(--crm-bg)}.frow .e{background:var(--erp-bg)}.frow .none{background:#f1eee7;color:#9aa2ad;font-style:italic}
+.frow.dim{opacity:.18}
+@media(max-width:860px){.frow{grid-template-columns:1fr}.frow .mid{text-align:left}}
+/* mapping */
+.map{position:relative;display:grid;grid-template-columns:330px 1fr;gap:90px}
+@media(max-width:860px){.map{grid-template-columns:1fr;gap:16px}#wires{display:none}}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#wires path{fill:none;stroke:var(--crm);stroke-width:1.6;opacity:.55}
+.sel{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;margin-bottom:7px;font:inherit;cursor:pointer;position:relative;z-index:2}
+.sel small{display:block;color:var(--mute);font-size:12px}
+.sel b{font-size:15px}
+.sel:hover{border-color:var(--crm)}
+.sel.on{border-color:var(--crm);background:var(--crm-bg);box-shadow:0 0 0 2px var(--crm) inset}
+.bomg{margin-bottom:12px;position:relative;z-index:2}
+.bomg h4{margin:0 0 4px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.bl{display:grid;grid-template-columns:150px 1fr 92px;gap:8px;font-size:13.5px;padding:5px 8px;border-radius:7px;background:#fff;border:1px solid var(--line);margin-bottom:3px;transition:background .15s,opacity .15s}
+.bl .q{text-align:right;color:var(--mute);white-space:nowrap}
+.bl.hit{background:var(--hl);border-color:#d9a400}
+.bl.dim{opacity:.3}
+.bl.changed{background:var(--warn-bg);border-color:#e9a39c}
+.bl.changed .nm::after{content:" → kod değişir";color:var(--warn);font-weight:600}
+@media(max-width:860px){.bl{grid-template-columns:1fr}.bl .q{text-align:left}}
+select,input[type=range]{font:inherit}
+select{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;width:100%}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+label.f span{display:block;margin-bottom:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);border-top:0}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.alert{border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px}
+.a-ok{background:var(--ok-bg);color:#0f5132}.a-warn{background:var(--warn-bg);color:#7a1810}
+.bar{height:26px;border-radius:6px;background:#e8ebf1;position:relative;margin:22px 0 24px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--crm)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn)}
+.bar u span{position:absolute;top:-18px;left:-30px;width:60px;text-align:center;font-size:11px;color:var(--warn);text-decoration:none}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.step{flex:1;min-width:120px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.step small{display:block;color:var(--mute);font-size:12px}
+.step.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.step.extra{border-style:dashed;border-color:var(--gap);background:var(--gap-bg)}
+.step.have::after{content:"var";float:right;font-size:11px;color:var(--ok);font-weight:700}
+.step.miss::after{content:"eksik";float:right;font-size:11px;color:var(--warn);font-weight:700}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;font-size:13px;color:var(--mute)}
+
+/* --- yeni görünüm --- */
+:root{--bg:#f5f6f9;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e4e8ef;--crm:#2563eb;--crm-bg:#eaf1ff;--erp:#ea580c;--erp-bg:#fff1e6;--ok:#15803d;--ok-bg:#e6f6ec;--warn:#dc2626;--warn-bg:#fdecec;--gap:#7c3aed;--gap-bg:#f1eaff;--hl:#fff1b0}
+body{background:radial-gradient(1100px 520px at 50% -140px,#dfe9ff,transparent 70%),var(--bg);-webkit-font-smoothing:antialiased}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.22em}
+i[data-ic]{font-style:normal}
+nav{background:rgba(255,255,255,.86);padding:10px 20px;gap:6px}
+nav button{display:inline-flex;align-items:center;gap:7px;font-weight:500;padding:7px 13px}
+nav button:hover{background:#eef1f6}
+nav button.on,nav button.on:hover{background:var(--ink);color:#fff}
+h1{font-size:54px;font-weight:800;letter-spacing:-.035em}
+h2{font-size:32px;font-weight:750;letter-spacing:-.02em}
+h3{display:flex;align-items:center;gap:8px}
+h3 .ic{color:var(--mute)}
+.card{border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px -14px rgba(15,23,42,.16)}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kbadge{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--ink);color:#fff;font-size:17px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px}
+.chip{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;font-size:21px;background:var(--crm-bg);color:var(--crm);margin-bottom:10px}
+.chip.e{background:var(--erp-bg);color:var(--erp)}.chip.w{background:var(--warn-bg);color:var(--warn)}
+.chip.g{background:var(--gap-bg);color:var(--gap)}.chip.o{background:var(--ok-bg);color:var(--ok)}
+.stat b{font-size:38px;font-weight:800}
+.hero{display:grid;grid-template-columns:1fr 190px 1fr;margin-top:16px;align-items:stretch}
+.hcard.c{border-top:4px solid var(--crm)}.hcard.e{border-top:4px solid var(--erp)}
+.hcard h3{margin:10px 0 6px;font-size:18px}
+.hmid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--warn)}
+.hmid .hrow{display:flex;align-items:center;width:100%}
+.hmid .hrow span{flex:1;border-top:2px dashed #f1a3a3}
+.hmid .chip{margin:0 6px}
+.hmid b{font-size:14px;margin-top:8px}.hmid small{color:var(--mute);font-size:12px;padding:0 8px}
+ul.tick{list-style:none;padding:0;margin:0;font-size:14.5px}
+ul.tick li{display:flex;gap:8px;align-items:center;margin:5px 0}
+ul.tick li .ic{color:var(--ok)}ul.tick li.no{color:#94a3b8}ul.tick li.no .ic{color:var(--warn)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.hmid{padding:14px 0}.hmid .hrow span{display:none}h1{font-size:34px}h2{font-size:25px}}
+.seg{background:#e8ebf1;border-radius:12px;padding:4px}
+.seg button{border-radius:9px;padding:7px 14px;font-weight:500}
+.hint{display:flex;gap:8px;align-items:flex-start}.hint .ic{color:var(--crm);margin-top:.15em}
+.frow .side{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:8px 11px}
+.frow .side .ic{margin-top:.12em}
+.frow .c .ic{color:var(--crm)}.frow .e .ic{color:var(--erp)}.frow .none{background:#f3f5f8}.frow .none .ic{color:#c0c7d2}
+.frow .mid>.ic{display:block;margin:0 auto 3px;font-size:19px;color:var(--mute)}
+@media(max-width:860px){.frow .mid>.ic{display:inline;margin:0 6px 0 0}}
+.sel{display:flex;gap:11px;align-items:center;border-radius:12px;padding:9px 12px}
+.sel .si{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--crm-bg);color:var(--crm);font-size:16px;flex:none}
+.sel.on .si{background:var(--crm);color:#fff}
+.bomg h4{display:flex;align-items:center;gap:7px;margin-bottom:6px}.bomg h4 .ic{font-size:15px;color:var(--erp)}
+.bl{border-radius:9px;padding:6px 10px;grid-template-columns:200px 1fr 80px}
+@media(max-width:860px){.bl{grid-template-columns:1fr}}
+#wires path{stroke-width:2}
+input[type=range]{accent-color:var(--crm)}
+select{border-radius:10px;padding:9px 10px}
+.alert{display:flex;gap:9px;align-items:flex-start;border-radius:12px}.alert .ic{margin-top:.12em}
+.steps{gap:8px}
+.step{position:relative;border-radius:14px;padding:14px 12px 12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.step>.ic{display:block;font-size:22px;margin-bottom:8px;color:var(--mute)}
+.step.on>.ic{color:var(--ink)}
+.step.have::after,.step.miss::after{position:absolute;top:10px;right:10px;float:none;padding:1px 8px;border-radius:999px}
+.step.have::after{content:"✓ var";background:var(--ok-bg)}.step.miss::after{content:"✕ eksik";background:var(--warn-bg)}
+#stepbody .tag{margin:3px 6px 3px 0}
+</style>
+</head>
+<body>
+<nav id="nav"><b>Modis · CRM ↔ ERP</b></nav>
+
+<section id="s1" data-ic="layers" data-t="Özet">
+  <div class="kicker">Modis · 28 Aralık 2026 · araştırma</div>
+  <h1>Aynı ürün, iki sistem,<br>ortak anahtar yok.</h1>
+  <p class="lead">Sugar CRM müşterinin <b>ne seçtiğini</b> biliyor. ERP ürünün <b>nasıl üretildiğini</b> biliyor. İkisini bağlayan bir kod bugün hiçbir yerde tutulmuyor.</p>
+  <div class="grid g4">
+    <div class="card stat"><i class="chip" data-ic="users"></i><b>9</b><span>CRM'de bu konsolu tarif eden seçim</span></div>
+    <div class="card stat"><i class="chip e" data-ic="factory"></i><b>247</b><span>ERP reçetesindeki satır (73 stok kodu, 11 operasyon)</span></div>
+    <div class="card stat"><i class="chip w" data-ic="unlink"></i><b>0</b><span>CRM'de ERP stok kodu taşıyan Modis ürünü</span></div>
+    <div class="card stat"><i class="chip g" data-ic="tag"></i><b>785 / 801</b><span>SKU'su boş aktif ana ürün</span></div>
+  </div>
+  <div class="hero">
+    <div class="card hcard c"><i class="chip" data-ic="users"></i><span class="tag t-crm">Sugar CRM</span>
+      <h3>OLYMPOS KONSOL 240 CM</h3>
+      <ul class="tick"><li>9 varyant seçimi</li><li>Fiyat, müşteri, teklif</li><li>Görsel ve 3D model</li><li class="no">Miktar, parça, operasyon</li></ul></div>
+    <div class="hmid"><div class="hrow"><span></span><i class="chip w" data-ic="unlink"></i><span></span></div><b>Ortak anahtar yok</b><small>ERP stok kodu CRM'de tutulmuyor</small></div>
+    <div class="card hcard e"><i class="chip e" data-ic="factory"></i><span class="tag t-erp">ERP reçetesi (Excel)</span>
+      <h3 class="mono">151.02.1038.200.0001.01</h3>
+      <ul class="tick"><li>Mamul → gövde → 17 panel parçası</li><li>Hammadde, miktar ve birim</li><li>11 operasyon, sıra numaralı</li><li class="no">Fiyat, müşteri, seçim</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:18px">Örnek: Olympos Konsol, porselen Calacatta Viola + ABD freze meşe pelesenk pas + MTX-08K pirinç. CRM verisi 21 Aralık tarihli yerel kopyadan okundu, canlıdan değil. Ok tuşlarıyla ya da üstteki düğmelerle gezebilirsiniz.</p>
+</section>
+
+<section id="s2" data-ic="table" data-t="Kim neyi biliyor">
+  <div class="kicker">1 · Alanlar</div>
+  <h2>Kim neyi biliyor?</h2>
+  <p class="lead">İki sistemin tuttuğu bilgi neredeyse hiç örtüşmüyor. Örtüşen yerde de aynı şey farklı yazılmış.</p>
+  <div class="seg" id="ffilter">
+    <button data-f="all" class="on">Hepsi</button>
+    <button data-f="both">İkisinde de var</button>
+    <button data-f="crm">Yalnız CRM</button>
+    <button data-f="erp">Yalnız ERP</button>
+    <button data-f="none">İkisinde de yok</button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="frow" style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)"><div>Sugar CRM</div><div class="mid">Bilgi</div><div>ERP reçetesi</div></div>
+    <div id="fields"></div>
+  </div>
+</section>
+
+<section id="s3" data-ic="link" data-t="Eşleme">
+  <div class="kicker">2 · Eşleme</div>
+  <h2>Bir seçim, reçetede hangi satırları belirliyor?</h2>
+  <p class="hint">Soldaki bir seçime tıklayın. Sağda o seçimin belirlediği reçete satırları sarıya döner. Aynı teklif satırı ve aynı reçete: ikisi de gerçek veriden.</p>
+  <div class="map" id="map">
+    <svg id="wires"></svg>
+    <div>
+      <span class="tag t-crm">CRM · teklif satırındaki seçimler</span>
+      <div id="sels" style="margin-top:8px"></div>
+      <div class="card" style="margin-top:10px;position:relative;z-index:2"><div class="big" id="hitn">0</div><div class="note" id="hitt">Bir seçime tıklayın.</div></div>
+    </div>
+    <div>
+      <span class="tag t-erp">ERP · reçete (toplanmış)</span>
+      <div id="bom" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s4" data-ic="swap" data-t="Varyant değişince">
+  <div class="kicker">3 · Varyant değişince</div>
+  <h2>Müşteri başka bir seçenek isterse reçetede ne değişir?</h2>
+  <p class="hint">Seçimleri değiştirin. Kırmızı satırların stok kodu değişir; bugün bu değişikliği ERP'de biri elle yapıyor (varsayım). Yeni kodlar Modis'ten gelmeden bilinemez; burada yalnız <b>hangi satırların</b> değişeceği gösteriliyor.</p>
+  <div class="grid gs">
+    <div class="card">
+      <label class="f"><span>Üst tabla ve raf arkası</span><select id="v-ust"><option value="0">Porselen · Calacatta Viola</option><option value="1">Porselen · başka desen</option><option value="2">Meşe kaplama (ahşap)</option></select></label>
+      <label class="f"><span>Gövde malzemesi</span><select id="v-gov"><option value="0">Meşe kaplama · freze</option><option value="1">Amerikan cevizi kaplama</option><option value="2">Lake</option></select></label>
+      <label class="f"><span>Gövde rengi</span><select id="v-renk"><option value="0">Pelesenk pas rengi</option><option value="1">Başka bir renk (19 seçenek)</option></select></label>
+      <label class="f"><span>Metal ayak rengi</span><select id="v-met"><option value="0">MTX08</option><option value="1">Başka bir renk (10 seçenek)</option></select></label>
+      <div class="big" id="chn">0</div><div class="note">reçete satırının kodu değişir</div>
+      <div class="note" id="cht" style="margin-top:8px"></div>
+    </div>
+    <div id="bom2"></div>
+  </div>
+  <div class="card" style="margin-top:16px"><b>Bu üründe CRM'in sunduğu seçenek sayısı:</b> üst tabla 4 tür × 20 desen × 19 renk, gövde 3 × 4 × 19, raf arkası 4 × 20 × 19, metal 10 renk. Her kombinasyona önceden stok kartı açılamaz. Bu yüzden eşleme <b>varyant</b> düzeyinde değil, <b>seçenek değeri → stok kodu</b> düzeyinde kurulmalı.</div>
+</section>
+
+<section id="s5" data-ic="ruler" data-t="Özel ölçü">
+  <div class="kicker">4 · Özel ölçü</div>
+  <h2>Müşteri 240 cm yerine başka bir genişlik isterse?</h2>
+  <p class="hint">Genişliği değiştirin. Varyant değişiminden farkı: burada <b>kod değil miktar</b> değişir, ölçüsü adına yazılmış parçalar için de <b>yeni stok kartı</b> gerekir.</p>
+  <div class="grid gs">
+    <div class="card">
+      <label class="f"><span>Konsol genişliği</span>
+        <input type="range" id="w" min="160" max="360" step="5" value="240" style="width:100%"></label>
+      <div class="big"><span id="wv">240</span> cm</div>
+      <div class="note">Standart ürünler: 200 cm ve 240 cm (CRM'de iki ayrı ürün)</div>
+      <div style="margin-top:22px">
+        <div class="note">Üst tabla boyu: <b id="tl">2296</b> mm</div>
+        <div class="bar"><i id="tbar"></i><u style="left:77.8%"><span>MDF 2800</span></u><u style="left:88.9%"><span style="top:auto;bottom:-18px;left:-45px;width:90px">Porselen 3200</span></u></div>
+      </div>
+      <div id="walerts"></div>
+    </div>
+    <div class="card">
+      <table><thead><tr><th>Reçete satırı</th><th>240 cm</th><th id="wh">Seçilen</th><th>Ne olur</th></tr></thead><tbody id="wt"></tbody></table>
+      <p class="note">Hesap kabadır: yalnız konsolun boyunca uzanan parçalar orantılandı (üst tablada 2 × boy × 0,5 m hesabı reçeteyle tutuyor). Hangi bölmenin uzayacağı bir tasarım kararıdır; reçeteden çıkmaz.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px"><i data-ic="layers"></i>Bu nasıl yönetilir? Üç düzey</h3>
+  <div class="seg" id="lv">
+    <button data-l="0" class="on">A · Ölçü basamakları</button>
+    <button data-l="1">B · Sınırlı serbest ölçü</button>
+    <button data-l="2">C · Tam özel proje</button>
+  </div>
+  <div class="grid g3" style="margin-top:12px" id="lvbody"></div>
+  <div class="card" style="margin-top:16px">
+    <b>Modis'te bugünkü durum (veriden):</b>
+    <ul>
+      <li>Ölçü ürün adında: 801 aktif ana ürünün 548'inde ölçü adın içinde. Aynı model farklı ölçüde ayrı ürün (Pergamon Masa 6, Patara Karyola 5 ölçü).</li>
+      <li>Serbest ölçü altyapısı CRM'de var ve Modis'te kurulmuş: "Genişlik (W)" 18–100 cm ve "Yükseklik (H)" 40–275 cm sayısal seçenekleri 37 Keops dolap ürününe bağlı; m² başına fiyat kuralı tanımlı. Ama bu ürünlerin hepsi pasif ve tekliflerde hiç kullanılmamış.</li>
+      <li>Tekliflerde "özel ölçü" notu yok, elle fiyat değişikliği yok. Özel ölçü işleri CRM dışında yürüyor olabilir (varsayım, Modis'e sorulmalı).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="s6" data-ic="flow" data-t="Akış">
+  <div class="kicker">5 · Akış</div>
+  <h2>Siparişten üretime: veri nerede el değiştirir?</h2>
+  <div class="seg" id="flowmode"><button data-m="0" class="on">Standart ürün</button><button data-m="1">Özel ölçülü ürün</button></div>
+  <p class="hint">Bir adıma tıklayın. "var" bugün CRM'de çalışan, "eksik" yapılması gereken kısım.</p>
+  <div class="steps" id="steps"></div>
+  <div class="card" id="stepbody"></div>
+</section>
+
+<section id="s7" data-ic="bulb" data-t="Öneri">
+  <div class="kicker">6 · Öneri</div>
+  <h2>ERP reçetenin sahibi kalsın, Sugar çevirmen olsun.</h2>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><i class="chip o" data-ic="link"></i><span class="tag t-ok">1 · Önce</span><h3 style="margin-top:8px">Kod eşlemesi ve sipariş aktarımı</h3>
+      <div class="note">Ürüne ve seçenek değerine ERP kodu. "Ürün + seçenek + değer → stok kodu" kuralı. Sipariş, seçim kimlikleri ve kodlarla ERP'ye gider.</div>
+      <p class="note"><b>Kaba tahmin:</b> CRM 2–3 hafta, ERP bağlayıcısı 3–6 hafta.</p></div>
+    <div class="card"><i class="chip g" data-ic="list"></i><span class="tag t-gap">2 · Gerekirse</span><h3 style="margin-top:8px">Sugar'da reçete şablonu</h3>
+      <div class="note">Sabit satırlar + seçeneğe bağlı satırlar + ölçüye bağlı formüllü satırlar. ERP varyantlı ya da ölçülü reçeteyi kendi kuramıyorsa.</div>
+      <p class="note"><b>Kaba tahmin:</b> 6–10 hafta daha; ölçü formülleri bunun üstüne.</p></div>
+    <div class="card"><i class="chip w" data-ic="ban"></i><span class="tag t-warn">Yapılmaz</span><h3 style="margin-top:8px">Sugar'ın tam ERP olması</h3>
+      <div class="note">Hammadde stoku, satın alma, planlama, maliyet. Kodda hiçbiri yok; aylar sürer.</div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3><i data-ic="help"></i>Modis'e sorulacaklar</h3>
+    <div class="grid g2">
+      <ol style="margin:0;padding-left:20px">
+        <li>Hangi ERP, hangi sürüm; API'si ya da Excel içe aktarması var mı?</li>
+        <li>Aynı ürünün 2–3 farklı varyant reçetesi.</li>
+        <li>Stok kartı listesi ve kodlama kuralı.</li>
+        <li>Yeni varyantın reçetesi bugün nasıl açılıyor?</li>
+        <li>Siparişler ERP'ye nasıl giriyor?</li>
+      </ol>
+      <ol start="6" style="margin:0;padding-left:20px">
+        <li><b>Özel ölçü ne sıklıkta geliyor?</b> Hangi ürün gruplarında?</li>
+        <li><b>Hangi ölçüler serbest</b> (yalnız genişlik mi), alt ve üst sınır ne?</li>
+        <li><b>Özel ölçüde reçeteyi kim hazırlıyor,</b> ne kadar sürüyor? Yeni stok kartı açılıyor mu?</li>
+        <li><b>Özel ölçü fiyatı nasıl hesaplanıyor:</b> metre başı, yüzde fark, elle?</li>
+        <li>Özel ölçü için teknik onay adımı var mı?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>Kaynak: Modis'in paylaştığı reçete dosyası (tek sekme, tamamı okundu) ve Sugar CRM yerel kopyası (21 Aralık 2026). Varsayımlar sayfada "varsayım" diye işaretli. Ayrıntılı rapor: raporlar/2026-12-28-modis-erp-recete-incelemesi.md</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+
+const IC={
+layers:'M12 3 3 8l9 5 9-5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5',
+table:'M4 4h16v16H4zM12 4v16M4 10h16',
+link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+unlink:'M9.5 17.5l-.8.8a4 4 0 0 1-5.7-5.7l3-3M14.5 6.5l.8-.8a4 4 0 0 1 5.7 5.7l-3 3M4 4l16 16',
+swap:'M4 8h14l-3-3M20 16H6l3 3',
+ruler:'M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2',
+flow:'M5 4h5v5H5zM14 15h5v5h-5zM7.5 9v5a3.5 3.5 0 0 0 3.5 3.5h3',
+bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
+users:'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 19v-1a4 4 0 0 0-3-3.8M16 3.2a3.5 3.5 0 0 1 0 6.6',
+factory:'M3 21V10l6 4v-4l6 4V5h4v16zM7 17h2M12 17h2',
+check:'M5 12.5l4.5 4.5L19 7.5',
+x:'M6 6l12 12M18 6 6 18',
+alert:'M12 4 2.5 20h19zM12 10v5M12 17.5v.1',
+key:'M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM10.8 12.2 20 3M16 7l3 3',
+box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+list:'M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1',
+tag:'M3 12V4h8l10 10-8 8zM7.5 8h.1',
+droplet:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+grid:'M4 4h16v16H4zM4 12h16M12 4v16',
+nut:'M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5v.1',
+file:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+clip:'M8 5h8v3H8zM8 6H6v15h12V6h-2M9 14l2 2 4-4',
+bag:'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2',
+code:'M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14',
+refresh:'M20 11a8 8 0 0 0-14.5-4M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4M20 20v-3.5h-3.5',
+pointer:'M6 3l12 9-5 1 3 6-2.5 1-3-6-4.5 3z',
+ban:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8',
+image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.1',
+coins:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5v11',
+house:'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10',
+hash:'M5 9h14M5 15h14M10 4 8 20M16 4l-2 16',
+minus:'M6 12h12'};
+const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(IC[n]||IC.minus)+'"/></svg>';
+$$('i[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
+$$('.tag.t-crm').forEach(e=>e.insertAdjacentHTML('afterbegin',ic('users')));
+$$('.tag.t-erp').forEach(e=>e.insertAdjacentHTML('afterbegin',ic('factory')));
+$$('ul.tick li').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.classList.contains('no')?'x':'check')));
+$$('.hint').forEach(e=>e.innerHTML=ic('pointer')+'<span>'+e.innerHTML+'</span>');
+
+/* nav */
+const secs=$$('section'), nav=$('#nav');
+secs.forEach(s=>{const b=el('button','',ic(s.dataset.ic)+s.dataset.t);const k=s.querySelector('.kicker');k.insertAdjacentHTML('afterbegin','<span class="kbadge">'+ic(s.dataset.ic)+'</span>');b.onclick=()=>s.scrollIntoView();nav.appendChild(b);s._b=b});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){secs.forEach(s=>s._b.classList.remove('on'));e.target._b.classList.add('on');cur=secs.indexOf(e.target)}}),{rootMargin:'-45% 0px -50% 0px'});
+let cur=0;secs.forEach(s=>io.observe(s));
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){secs[Math.min(cur+1,secs.length-1)].scrollIntoView();e.preventDefault()}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){secs[Math.max(cur-1,0)].scrollIntoView();e.preventDefault()}});
+
+/* 2: fields */
+const F=[
+ ['both','Ürün kimliği','Ürün kimliği + seçim imzası; SKU isimden üretilmiş','<span class="mono">151.02.1038.200.0001.01</span>','Eşleşmiyor'],
+ ['both','Ürün adı','OLYMPOS KONSOL 240 CM','OLYMPOS KONSOL … (varyant adın içinde)','Elle eşleşir'],
+ ['both','Varyant','9 ayrı seçim, kimlikleriyle','Adın içinde ve kodun son hanelerinde','CRM daha yapılı'],
+ ['both','Yüzey, renk, metal','Seçenek değeri (ad): CALACATTE VİOLA, MTX08','Stok kodu: CALACATTA VİOLA, MTX 08K PİRİNÇ','Yazım farklı, kod yok'],
+ ['both','Ölçü','Ürün: 240 × 76 × 50 cm','Parça adlarında: 2296 × 500 × 6 mm','Farklı ayrıntı'],
+ ['erp','Miktar ve birim',null,'ADET, M2, MT, KG'],
+ ['erp','Parça listesi',null,'17 panel parçası + gövde'],
+ ['erp','Operasyon rotası',null,'11 iş merkezi, sıra numaralı'],
+ ['erp','Hırdavat, ambalaj',null,'Menteşe, minifix, karton, strafor…'],
+ ['erp','Depo',null,'ÜRETİME ÇIKIŞ DEPOSU'],
+ ['crm','Satış fiyatı','TRY, EUR, USD; KDV',null],
+ ['crm','Müşteri, bayi','21 şirket, müşteriler',null],
+ ['crm','Teklif, sipariş','828 teklif, 21 sipariş',null],
+ ['crm','Görsel, 3D model','RapidRender ürünü 94026',null],
+ ['none','Maliyet',null,null],
+];
+const fbox=$('#fields');
+const FI=['key','box','swap','droplet','ruler','hash','list','flow','nut','house','tag','users','file','image','coins'];
+F.forEach((f,i)=>{const r=el('div','frow');r.dataset.k=f[0];
+  r.append(el('div','side '+(f[2]?'c':'none'),ic(f[2]?'check':'x')+'<span>'+(f[2]||'yok')+'</span>'),el('div','mid',ic(FI[i])+f[1]+(f[4]?'<br><span class="tag t-warn">'+f[4]+'</span>':'')),el('div','side '+(f[3]?'e':'none'),ic(f[3]?'check':'x')+'<span>'+(f[3]||'yok')+'</span>'));fbox.appendChild(r)});
+$$('#ffilter button').forEach(b=>b.onclick=()=>{$$('#ffilter button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('#fields .frow').forEach(r=>r.classList.toggle('dim',b.dataset.f!=='all'&&r.dataset.k!==b.dataset.f))});
+
+/* data: selections + BOM */
+const S=[
+ ['us','Olympos Üst Tabla Seçenek','PORSELEN'],['ud','Olympos Üst Tabla Desen','PB / CALACATTE VİOLA'],
+ ['gm','Olympos Ahşap Gövde Malzeme','MEŞE KAPLAMA'],['gd','Olympos Ahşap Gövde Desen','FREZE'],['gr','Olympos Ahşap Gövde Renk','PELESENK PAS RENGİ'],
+ ['rs','Olympos Raf Arkası Seçenek','PORSELEN'],['rd','Olympos Raf Arkası Desen','PB / CALACATTE VİOLA'],
+ ['ms','Olympos Metal Ayak Seçenek','METAL'],['mr','Olympos Metal Ayak Renk','MTX08'],
+];
+/* [code,name,qty,links,group] */
+const B=[
+ ['Mamul',[['151.02.1038.200.0001.01','OLYMPOS KONSOL METALLER MTX 08K PİRİNÇ - PAKETİ','1 ADET',['mr']],
+           ['151.02.1038.200.0000.001','OLYMPOS KONSOL - ABD FREZE MEŞE PELESENK PAS (gövde)','1 ADET',['gm','gd','gr']]]],
+ ['Porselen',[['150.14.1351','ÜST TABLA PORSELEN 2296×500×6 CALACATTA VİOLA','1 ADET',['us','ud']],
+              ['150.14.1352','ARKA PORSELEN 474×802×6 CALACATTA VİOLA','1 ADET',['rs','rd']],
+              ['150.14.1353','RAF PORSELEN 424×802×6 CALACATTA VİOLA','1 ADET',['rs','rd']],
+              ['150.14.1375','CALACATTA VİOLA PORSELEN PLAKA 1600×3200×6','2,05 M2',['ud','rd']]]],
+ ['Ahşap levha',[['150.02.00190','MDF 18 MM ABD FREZE MEŞE - ASTAR SUYUNA','6,40 M2',['gm','gd']],
+                 ['150.02.00148','MDF 18 MM ABD FREZE MEŞE - MEŞE SUYUNA','0,60 M2',['gm','gd']],
+                 ['150.02.00176','MDF 12 MM ABD FREZE MEŞE - ASTAR SUYUNA','2,40 M2',['gm','gd']],
+                 ['150.37.00006','AMERİKAN FREZE MEŞE KAPLAMA','0,26 M2',['gm','gd']],
+                 ['150.05.00025','24×0,5 MM AHŞAP KENAR BANDI MEŞE','38,5 MT',['gm']]]],
+ ['Boya',[['151.00.100','1 M2 MEŞE KAPLAMA ÜZERİ PELESENK PAS BOYA (ara reçete)','9,27 M2',['gr','gm']],
+          ['150.22.01018','PELESENK PAS FS UNIVERSAL CAPACOLOR','0,79 KG',['gr']],
+          ['150.22.05003','PELESENK ZEMİN RENGİ','0,83 KG',['gr']],
+          ['150.22.…','Dolgu, mat, sertleştirici, tiner (4 kalem)','4,37 KG',[]]]],
+ ['Metal',[['150.07.00653','AYAK ÜST METALİ 500×104×108 MTX 08K PİRİNÇ','1 ADET',['ms','mr']],
+           ['150.07.00654','AYAK ALT METALİ 500×52×6 MTX 08K PİRİNÇ','1 ADET',['ms','mr']],
+           ['150.07.00606','ALT DESTEK DEMİRİ 2294×170×50 SİYAH','1 ADET',[]]]],
+ ['CRM\'de karşılığı olmayanlar',[['151.02.…0000.1xx','17 panel parçası (adetleriyle)','39 ADET',[]],
+           ['100 – 113','11 operasyon: KESİM, BANTLAMA, DELİK, BOYAHANE, MONTAJ…','92 satır',[]],
+           ['150.02.00020','MDF 25 MM HAM (kalınlaştırma)','0,48 M2',[]],
+           ['150.21.…','Füme cam raflar (2 kalem)','2 ADET',[]],
+           ['150.10 / .08 / .17','Menteşe, minifix, vida, kavela (11 kalem)','—',[]],
+           ['150.15.…','Tutkal, silikon (4 kalem)','0,76 KG',[]],
+           ['150.20.…','Ambalaj: karton, strafor, köşe koruyucu (7 kalem)','—',[]]]],
+];
+function renderBom(box){box.innerHTML='';B.forEach(g=>{const d=el('div','bomg');d.appendChild(el('h4','',ic({Mamul:'box',Porselen:'grid','Ahşap levha':'layers',Boya:'droplet',Metal:'nut'}[g[0]]||'ban')+g[0]));
+  g[1].forEach(l=>{const r=el('div','bl','<span class="mono">'+l[0]+'</span><span class="nm">'+l[1]+'</span><span class="q">'+l[2]+'</span>');r._links=l[3];d.appendChild(r)});box.appendChild(d)})}
+renderBom($('#bom'));renderBom($('#bom2'));
+
+/* 3: mapping */
+const sels=$('#sels');let active=null;
+S.forEach(s=>{const b=el('button','sel','<span class="si">'+ic({u:'grid',g:s[0]==='gr'?'droplet':'layers',r:'grid',m:'nut'}[s[0][0]])+'</span><span><small>'+s[1]+'</small><b>'+s[2]+'</b></span>');b.dataset.id=s[0];b.onclick=()=>pick(active===s[0]?null:s[0]);sels.appendChild(b)});
+function pick(id){active=id;$$('#sels .sel').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  let n=0;$$('#bom .bl').forEach(r=>{const h=id&&r._links.includes(id);r.classList.toggle('hit',!!h);r.classList.toggle('dim',!!id&&!h);if(h)n++});
+  $('#hitn').textContent=n;
+  $('#hitt').textContent=id?(n?'reçete satırını bu seçim belirliyor. CRM bu satırların kodunu ve miktarını bilmiyor; yalnız seçimin adını biliyor.':'Bu seçim tek başına bir satırı belirlemiyor.'):'Bir seçime tıklayın.';
+  wires()}
+function wires(){const svg=$('#wires'),m=$('#map');svg.innerHTML='';if(!active)return;
+  const mr=m.getBoundingClientRect(),a=$('#sels .sel.on').getBoundingClientRect();
+  $$('#bom .bl.hit').forEach(r=>{const b=r.getBoundingClientRect();
+    const x1=a.right-mr.left,y1=a.top+a.height/2-mr.top,x2=b.left-mr.left,y2=b.top+b.height/2-mr.top,c=(x2-x1)/2;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1},${y1} C${x1+c},${y1} ${x2-c},${y2} ${x2},${y2}`);svg.appendChild(p)})}
+addEventListener('resize',wires);
+
+/* 4: variant change */
+function variant(){const ch=new Set(),why=[];
+  const u=+$('#v-ust').value,g=+$('#v-gov').value,r=+$('#v-renk').value,m=+$('#v-met').value;
+  if(u){ch.add('us').add('ud').add('rs').add('rd');why.push(u===2?'Porselen yerine ahşap tabla: porselen satırları çıkar, yerine MDF ve boya satırları gelir. Satır sayısı da değişir.':'Porselen deseni değişir: kesilmiş üç parça ve plaka başka stok koduna geçer.')}
+  if(g){ch.add('gm').add('gd');why.push(g===2?'Lake: kaplamalı MDF yerine ham MDF, boya ara reçetesi tümüyle değişir.':'Kaplama türü değişir: üç MDF kodu, kaplama ve kenar bandı değişir.')}
+  if(r){ch.add('gr');why.push('Renk değişir: tek bir boya ara reçetesi (151.00.…) değişir; altındaki kimyasallar onunla gelir.')}
+  if(m){ch.add('mr');why.push('Metal rengi değişir: iki ayak metali ve mamul kodunun kendisi değişir.')}
+  let n=0;$$('#bom2 .bl').forEach(x=>{const h=x._links.some(l=>ch.has(l));x.classList.toggle('changed',h);if(h)n++});
+  $('#chn').textContent=n;$('#cht').innerHTML=why.length?why.join('<br><br>'):'Tablodaki reçeteyle aynı varyant.'}
+['v-ust','v-gov','v-renk','v-met'].forEach(i=>$('#'+i).onchange=variant);variant();
+
+/* 5: custom size */
+const f=(x,d=2)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function size(){const W=+$('#w').value,L=W*10-104,L0=2296,k=L/L0,std=W===240||W===200;
+  $('#wv').textContent=W;$('#tl').textContent=L;$('#wh').textContent=W+' cm';
+  $('#tbar').style.width=Math.min(100,L/3600*100)+'%';
+  const T=(a,b,c,t,cls)=>`<tr><td>${a}</td><td class="n">${b}</td><td class="n">${c}</td><td><span class="tag ${cls}">${ic({'t-ok':'check','t-warn':'alert','t-gap':'hash'}[cls])}${t}</span></td></tr>`;
+  const same=W===240, por=(L/1000*0.5+0.72)*1.1;
+  $('#wt').innerHTML=
+   T('Üst tabla porseleni <span class="mono">150.14.1351</span>','2296×500 mm',L+'×500 mm',same?'aynı kod':'yeni stok kartı',same?'t-ok':'t-warn')+
+   T('Porselen plaka tüketimi','2,05 m²',f(por)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
+   T('Alt-üst tabla MDF 18 mm (2 adet)','2,30 m²',f(2.296*k)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
+   T('Tabla kalınlaştırma MDF','0,73 m²',f(0.7324*k)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
+   T('Tabla kenar bandı','9,18 m',f(9.184*k)+' m',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
+   T('Tabla boyası (ara reçete)','2,30 m²',f(2.296*k)+' m²',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
+   T('Alt destek demiri <span class="mono">150.07.00606</span>','2294 mm',(L-2)+' mm',same?'aynı kod':'yeni stok kartı',same?'t-ok':'t-warn')+
+   T('Tabla parça kodları <span class="mono">…0000.101/.102</span>','—','—',same?'aynı kod':'yeni yarı mamul kodu',same?'t-ok':'t-warn')+
+   T('Bölmeler, kapaklar, cam raflar','—','—',same?'aynı':'tasarım kararı: hangisi uzar?',same?'t-ok':'t-warn')+
+   T('Ambalaj (karton, köşe koruyucu)','—','—',same?'aynı':'miktar değişir',same?'t-ok':'t-gap')+
+   T('Menteşe, minifix, ayak metali, operasyonlar','—','—','değişmez (varsayım)','t-mute')+
+   T('Satış fiyatı (CRM)','200.000 TRY',same?'200.000 TRY':'kural yok',same?'aynı':'bu üründe ölçüye bağlı fiyat tanımlı değil',same?'t-ok':'t-warn');
+  let a='';
+  if(same)a='<div class="alert a-ok">Standart ölçü: tablodaki reçete aynen geçerli.</div>';
+  else if(W===200)a='<div class="alert a-ok">200 cm CRM\'de ayrı bir standart ürün. Kendi reçetesi ERP\'de olmalı; burada gösterilen yalnız orantıdır.</div>';
+  else a='<div class="alert a-warn">Standart dışı ölçü: en az 3 yeni stok kartı ve yeniden hesaplanmış miktarlar gerekir. CRM bugün bu bilgiyi üretemez.</div>';
+  if(L>2800)a+='<div class="alert a-warn">Tabla boyu 2800 mm\'yi geçti: reçetedeki MDF plakası 210×280 cm. Tabla tek parça çıkmaz, ekli tasarım gerekir.</div>';
+  if(L>3200)a+='<div class="alert a-warn">Tabla boyu 3200 mm\'yi geçti: porselen plaka 1600×3200 mm. Porselen de tek parça çıkmaz.</div>';
+  $('#walerts').innerHTML=a;$$('#walerts .alert').forEach(x=>x.innerHTML=ic(x.classList.contains('a-ok')?'check':'alert')+'<span>'+x.innerHTML+'</span>')}
+$('#w').oninput=size;size();
+
+const LV=[
+ [['Nasıl çalışır','Her ölçü ayrı ürün ya da ayrı varyant değeridir (200, 220, 240 cm). Müşteri listeden seçer.'],
+  ['CRM ve ERP\'de','CRM\'de bugünkü yapı budur; ek geliştirme gerekmez. ERP\'de her ölçünün hazır reçetesi olur. Eşleme düz: ölçü ürünü → mamul kodu.'],
+  ['Sınırı','Listede olmayan ölçü satılamaz. Ölçü sayısı arttıkça ürün ve reçete sayısı çarpılarak büyür.']],
+ [['Nasıl çalışır','Ürüne sayısal bir seçenek eklenir: "Genişlik", alt sınır, üst sınır, adım (ör. 200–280 cm, 5 cm). Müşteri sınırlar içinde serbest girer; fiyat ölçüden hesaplanır.'],
+  ['CRM ve ERP\'de','CRM\'de sayısal seçenek, sınırlar ve ölçüye bağlı fiyat kuralı <b>hazır</b>. Eksik olan: reçete satırlarının miktarını ölçüden hesaplayan formül (ör. tabla m² = boy × 0,5 × 2) ve ölçüsü adına yazılı parçalar için "kesim ölçüsü" bilgisi. ERP\'ye sipariş, ölçü değeri ve hesaplanmış miktarlarla gider.'],
+  ['Sınırı','Yalnız basit orantıyla uzayan ürünlerde işler. Sınırlar malzeme boyundan gelir (MDF 280 cm, porselen 320 cm). Hangi bölmenin uzayacağı ürün başına bir kez tanımlanmalı.']],
+ [['Nasıl çalışır','Müşteri sınır dışı ya da yapıyı değiştiren bir ölçü ister. Satır "özel ölçü" olarak işaretlenir; teknik ofis reçeteyi ve fiyatı hazırlar, onaydan sonra sipariş olur.'],
+  ['CRM ve ERP\'de','CRM\'de gereken: satırda özel ölçü işareti ve istenen ölçüler, teknik onay adımı, onaylanan fiyatın satıra yazılması. Reçete ERP\'de elle açılır; CRM yalnız ölçüyü, notu ve onay durumunu taşır. Otomatik reçete hedeflenmez.'],
+  ['Sınırı','En esnek ama en yavaş yol; her iş teknik ofisten geçer. Sayısı azsa doğru çözüm budur.']],
+];
+function level(i){$$('#lv button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('#lvbody').innerHTML=LV[i].map((c,j)=>`<div class="card"><h3>${ic(['flow','link','alert'][j])}${c[0]}</h3><div style="font-size:14.5px">${c[1]}</div></div>`).join('')}
+$$('#lv button').forEach(b=>b.onclick=()=>level(+b.dataset.l));level(0);
+
+/* 6: flow */
+const FL=[
+ ['Teklif','CRM','have','Satış, ürünü ve dokuz seçimi girer. Seçimler satırda seçenek ve değer kimlikleriyle saklanır.',[['CRM\'de kalır','Müşteri, ürün, seçimler, fiyat']],0],
+ ['Özel ölçü girişi','CRM','miss','Satırda istenen ölçü girilir. B düzeyinde sayısal seçenekle (altyapı var), C düzeyinde "özel ölçü" işareti ve serbest ölçüyle (yok).',[['Gereken','Genişlik / derinlik / yükseklik değeri, sınır denetimi']],1],
+ ['Teknik onay','CRM + teknik ofis','miss','Sınır dışı ölçüde teknik ofis yapılabilirliği, reçeteyi ve fiyatı onaylar. Onaysız sipariş oluşmaz.',[['Gereken','Onay durumu, onaylayan, onaylanan fiyat']],1],
+ ['Sipariş','CRM','have','Teklif kabul edilince sipariş oluşur; seçimler siparişe kopyalanır. Modis\'te bu adım az kullanılıyor: 828 teklife 21 sipariş.',[['CRM → dışarı','order.created webhook\'u (var, hiçbir şirkette açık değil)']],0],
+ ['Kod çevirisi','CRM','miss','Seçimler ERP stok kodlarına çevrilir: "ürün + seçenek + değer → stok kodu, miktar, birim". Özel ölçüde miktarlar ölçüden hesaplanır.',[['Gereken','ERP kodu alanları, kural tablosu, satış API\'sinde seçim kimlikleri ve kodlar']],0],
+ ['ERP siparişi ve reçete','Bağlayıcı + ERP','miss','Aracı servis ERP\'de satış siparişini ve reçete varyantını açar. Parça listesi, operasyon, hırdavat ERP\'nin kendi şablonundan gelir.',[['CRM → ERP','Müşteri, satır, kodlar, miktarlar, ölçü'],['Belirsiz','Hangi ERP; API mi dosya mı']],0],
+ ['Üretim durumu','ERP → CRM','miss','ERP üretim ve sevk durumunu geri yazar. CRM\'de durumlar var (ON_PRODUCTION, ON_DELIVERY) ama dışarıdan yazılamıyor.',[['ERP → CRM','Durum, termin, istenirse mamul stoku']],0],
+];
+const FLI={'Teklif':'file','Özel ölçü girişi':'ruler','Teknik onay':'clip','Sipariş':'bag','Kod çevirisi':'code','ERP siparişi ve reçete':'factory','Üretim durumu':'refresh'};
+let fmode=0;
+function flow(){const box=$('#steps');box.innerHTML='';const list=FL.filter(s=>fmode||!s[5]);
+  list.forEach((s,i)=>{const b=el('button','step '+s[2]+(s[5]?' extra':''),ic(FLI[s[0]])+'<b>'+(i+1)+'. '+s[0]+'</b><small>'+s[1]+'</small>');
+    b.onclick=()=>{$$('#steps .step').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+      $('#stepbody').innerHTML='<h3>'+ic(FLI[s[0]])+s[0]+'</h3><p style="margin:0 0 10px">'+s[3]+'</p>'+s[4].map(d=>'<div><span class="tag t-mute">'+d[0]+'</span> '+d[1]+'</div>').join('')};
+    box.appendChild(b)});box.firstChild.click()}
+$$('#flowmode button').forEach(b=>b.onclick=()=>{fmode=+b.dataset.m;$$('#flowmode button').forEach(x=>x.classList.toggle('on',x===b));flow()});flow();
+</script>
+</body>
+</html>
