@@ -143,6 +143,14 @@ ul.tick li .ic{color:var(--ok)}ul.tick li.no{color:#94a3b8}ul.tick li.no .ic{col
 .bl{border-radius:9px;padding:6px 10px;grid-template-columns:200px 1fr 80px}
 @media(max-width:860px){.bl{grid-template-columns:1fr}}
 #wires path{stroke-width:2}
+@media(min-width:861px){.map>div:nth-of-type(1){position:sticky;top:66px;align-self:start}}
+.bsec{display:flex;align-items:baseline;gap:9px;margin:22px 0 10px;padding:10px 13px;border-radius:12px;font-weight:700;font-size:15px;position:relative;z-index:2}
+.bsec:first-child{margin-top:0}.bsec .ic{align-self:center;font-size:17px}.bsec small{font-weight:500;font-size:13px;opacity:.75}
+.bsec.P{background:#e9edf3;color:var(--ink)}.bsec.M{background:var(--erp-bg);color:#9a3412}.bsec.O{background:var(--gap-bg);color:#5b21b6}
+.bomg.P>.bl{border-left:3px solid #94a3b8}.bomg.M>.bl{border-left:3px solid #f5b98a}.bomg.O>.bl{border-left:3px solid #b79cf0}
+.bomg.O h4 .ic{color:var(--gap)}.bomg.P h4 .ic{color:var(--mute)}
+.bomg h4 .tag{margin-left:auto;text-transform:none;letter-spacing:0;font-size:11px;font-weight:600}
+.bl .nm small{color:var(--mute);font-size:12px}
 .bl.exp{cursor:pointer;border-color:#c9d2e0}.bl.exp:hover{border-color:var(--crm)}
 .bl.exp .nm small,.bl.sub .nm small{color:var(--mute);font-size:12px}.bl.exp .nm small{color:var(--crm);font-weight:600}
 .chev{display:inline-block;margin-right:6px;color:var(--crm);transition:transform .15s}.bl.exp.open .chev{transform:rotate(90deg)}
@@ -213,7 +221,7 @@ select{border-radius:10px;padding:9px 10px}
       <div class="card" style="margin-top:10px;position:relative;z-index:2"><div class="big" id="hitn">0</div><div class="note" id="hitt">Bir seçime tıklayın.</div></div>
     </div>
     <div>
-      <span class="tag t-erp">ERP · reçete (toplanmış)</span>
+      <span class="tag t-erp">ERP · reçete (toplanmış): parçalar, malzemeler, operasyonlar</span>
       <div id="bom" style="margin-top:8px"></div>
     </div>
   </div>
@@ -358,7 +366,7 @@ image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.1',
 coins:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5v11',
 house:'M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10',
 hash:'M5 9h14M5 15h14M10 4 8 20M16 4l-2 16',
-minus:'M6 12h12',chev:'M9 6l6 6-6 6'};
+minus:'M6 12h12',chev:'M9 6l6 6-6 6',wrench:'M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.2-.6-.6-2.2z'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(IC[n]||IC.minus)+'"/></svg>';
 $$('i[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 $$('.tag.t-crm').forEach(e=>e.insertAdjacentHTML('afterbegin',ic('users')));
@@ -410,32 +418,45 @@ const S=[
 /* [code,name,qty,links,group] */
 const B=[
  ['Mamul',[['151.02.1038.200.0001.01','OLYMPOS KONSOL METALLER MTX 08K PİRİNÇ - PAKETİ','1 ADET',['mr']],
-           ['151.02.1038.200.0000.001','OLYMPOS KONSOL - ABD FREZE MEŞE PELESENK PAS (gövde)','1 ADET',['gm','gd','gr']]]],
+           ['151.02.1038.200.0000.001','OLYMPOS KONSOL - ABD FREZE MEŞE PELESENK PAS (gövde)','1 ADET',['gm','gd','gr']]],'P'],
+ ['Yarı mamul · panel parçaları',[['151.02.…0000.1xx','17 panel parçası <small>· aç</small>','45 ADET',[],[['…0000.101','ALT-ÜST TABLA <small>· Excel satır 89</small>','2 ADET'],['…0000.102','ALT-ÜST TABLA KALINLAŞTIRMA <small>· Excel satır 36</small>','2 ADET'],['…0000.103','ARKA PANO <small>· Excel satır 144</small>','1 ADET'],['…0000.104','ORTA RAF <small>· Excel satır 128</small>','1 ADET'],['…0000.105','SOL BLOK SAĞ-SOL YAN <small>· Excel satır 15</small>','2 ADET'],['…0000.106','SOL BLOK ALT-ÜST TABLA <small>· Excel satır 110</small>','2 ADET'],['…0000.107','SAĞ BLOK SAĞ-SOL YAN <small>· Excel satır 164</small>','2 ADET'],['…0000.108','SAĞ BLOK ALT-ÜST TABLA <small>· Excel satır 44</small>','2 ADET'],['…0000.109','SAĞ-SOL KAPAK <small>· Excel satır 62</small>','3 ADET'],['…0000.110','SAĞ-SOL YAN 13 MM KALINLAŞTIRMA <small>· Excel satır 186</small>','4 ADET'],['…0000.111','SAĞ-SOL YAN 25 MM YAN KALINLAŞTIRMA <small>· Excel satır 206</small>','4 ADET'],['…0000.112','SAĞ-SOL YAN 25 MM ALT-ÜST KALINLAŞTIRMA <small>· Excel satır 85</small>','4 ADET'],['…0000.113','SAĞ-SOL YAN 25 MM ORTA KALINLAŞTIRMA <small>· Excel satır 32</small>','2 ADET'],['…0000.114','SAĞ-SOL DİKME 13 MM KALINLAŞTIRMA <small>· Excel satır 211</small>','4 ADET'],['…0000.115','SAĞ-SOL DİKME 25 MM YAN KALINLAŞTIRMA <small>· Excel satır 232</small>','4 ADET'],['…0000.116','SAĞ-SOL DİKME 25 MM ALT-ÜST KALINLAŞTIRMA <small>· Excel satır 182</small>','4 ADET'],['…0000.117','SAĞ-SOL DİKME 25 MM ORTA KALINLAŞTIRMA <small>· Excel satır 81</small>','2 ADET']]]],'P',1],
  ['Porselen',[['150.14.1351','ÜST TABLA PORSELEN 2296×500×6 CALACATTA VİOLA','1 ADET',['us','ud']],
               ['150.14.1352','ARKA PORSELEN 474×802×6 CALACATTA VİOLA','1 ADET',['rs','rd']],
               ['150.14.1353','RAF PORSELEN 424×802×6 CALACATTA VİOLA','1 ADET',['rs','rd']],
-              ['150.14.1375','CALACATTA VİOLA PORSELEN PLAKA 1600×3200×6','2,05 M2',['ud','rd']]]],
+              ['150.14.1375','CALACATTA VİOLA PORSELEN PLAKA 1600×3200×6','2,05 M2',['ud','rd']]],'M'],
  ['Ahşap levha',[['150.02.00190','MDF 18 MM ABD FREZE MEŞE - ASTAR SUYUNA','6,40 M2',['gm','gd']],
                  ['150.02.00148','MDF 18 MM ABD FREZE MEŞE - MEŞE SUYUNA','0,60 M2',['gm','gd']],
                  ['150.02.00176','MDF 12 MM ABD FREZE MEŞE - ASTAR SUYUNA','2,40 M2',['gm','gd']],
                  ['150.37.00006','AMERİKAN FREZE MEŞE KAPLAMA','0,26 M2',['gm','gd']],
-                 ['150.05.00025','24×0,5 MM AHŞAP KENAR BANDI MEŞE','38,5 MT',['gm']]]],
+                 ['150.05.00025','24×0,5 MM AHŞAP KENAR BANDI MEŞE','38,5 MT',['gm']],
+                 ['150.02.00020','MDF 25 MM HAM (kalınlaştırma)','0,48 M2',[]]],'M'],
  ['Boya',[['151.00.100','1 M2 MEŞE KAPLAMA ÜZERİ PELESENK PAS BOYA (ara reçete)','9,27 M2',['gr','gm']],
           ['150.22.01018','PELESENK PAS FS UNIVERSAL CAPACOLOR','0,79 KG',['gr']],
           ['150.22.05003','PELESENK ZEMİN RENGİ','0,83 KG',['gr']],
-          ['150.22.…','Dolgu, mat, sertleştirici, tiner (4 kalem)','4,37 KG',[]]]],
+          ['150.22.…','Dolgu, mat, sertleştirici, tiner (4 kalem)','4,37 KG',[]]],'M'],
  ['Metal',[['150.07.00653','AYAK ÜST METALİ 500×104×108 MTX 08K PİRİNÇ','1 ADET',['ms','mr']],
            ['150.07.00654','AYAK ALT METALİ 500×52×6 MTX 08K PİRİNÇ','1 ADET',['ms','mr']],
-           ['150.07.00606','ALT DESTEK DEMİRİ 2294×170×50 SİYAH','1 ADET',[]]]],
- ['CRM\'de karşılığı olmayanlar',[['151.02.…0000.1xx','17 panel parçası <small>· aç</small>','45 ADET',[],[['…0000.101','ALT-ÜST TABLA <small>· Excel satır 89</small>','2 ADET'],['…0000.102','ALT-ÜST TABLA KALINLAŞTIRMA <small>· Excel satır 36</small>','2 ADET'],['…0000.103','ARKA PANO <small>· Excel satır 144</small>','1 ADET'],['…0000.104','ORTA RAF <small>· Excel satır 128</small>','1 ADET'],['…0000.105','SOL BLOK SAĞ-SOL YAN <small>· Excel satır 15</small>','2 ADET'],['…0000.106','SOL BLOK ALT-ÜST TABLA <small>· Excel satır 110</small>','2 ADET'],['…0000.107','SAĞ BLOK SAĞ-SOL YAN <small>· Excel satır 164</small>','2 ADET'],['…0000.108','SAĞ BLOK ALT-ÜST TABLA <small>· Excel satır 44</small>','2 ADET'],['…0000.109','SAĞ-SOL KAPAK <small>· Excel satır 62</small>','3 ADET'],['…0000.110','SAĞ-SOL YAN 13 MM KALINLAŞTIRMA <small>· Excel satır 186</small>','4 ADET'],['…0000.111','SAĞ-SOL YAN 25 MM YAN KALINLAŞTIRMA <small>· Excel satır 206</small>','4 ADET'],['…0000.112','SAĞ-SOL YAN 25 MM ALT-ÜST KALINLAŞTIRMA <small>· Excel satır 85</small>','4 ADET'],['…0000.113','SAĞ-SOL YAN 25 MM ORTA KALINLAŞTIRMA <small>· Excel satır 32</small>','2 ADET'],['…0000.114','SAĞ-SOL DİKME 13 MM KALINLAŞTIRMA <small>· Excel satır 211</small>','4 ADET'],['…0000.115','SAĞ-SOL DİKME 25 MM YAN KALINLAŞTIRMA <small>· Excel satır 232</small>','4 ADET'],['…0000.116','SAĞ-SOL DİKME 25 MM ALT-ÜST KALINLAŞTIRMA <small>· Excel satır 182</small>','4 ADET'],['…0000.117','SAĞ-SOL DİKME 25 MM ORTA KALINLAŞTIRMA <small>· Excel satır 81</small>','2 ADET']]],
-           ['100 – 113','11 operasyon <small>· aç</small>','92 satır',[],[['100','PANEL KESİM <small>· sıra no 0–2</small>','18 satır'],['101','PANEL BANTLAMA <small>· sıra no 1</small>','8 satır'],['102','PANEL DELİK <small>· sıra no 2–4</small>','10 satır'],['103','PANEL FREZE <small>· sıra no 2–3</small>','2 satır'],['105','PANEL 45 YATAR <small>· sıra no 1–2</small>','2 satır'],['106','PANEL EL ZIMPARA <small>· sıra no 3–6</small>','10 satır'],['108','PANEL BOYAHANE <small>· sıra no 4–7</small>','10 satır'],['109','PANEL MONTAJ <small>· sıra no 5–8</small>','10 satır'],['110','PANEL AMBALAJ <small>· sıra no 6–9</small>','10 satır'],['111','PANEL KALINLAŞTIRMA <small>· sıra no 1–3</small>','10 satır'],['113','PANEL SIVAMA-EĞRİ KENAR BANT <small>· sıra no 4–5</small>','2 satır']]],
-           ['150.02.00020','MDF 25 MM HAM (kalınlaştırma)','0,48 M2',[]],
-           ['150.21.…','Füme cam raflar (2 kalem)','2 ADET',[]],
-           ['150.10 / .08 / .17','Menteşe, minifix, vida, kavela (11 kalem)','—',[]],
-           ['150.15.…','Tutkal, silikon (4 kalem)','0,76 KG',[]],
-           ['150.20.…','Ambalaj: karton, strafor, köşe koruyucu (7 kalem)','—',[]]]],
+           ['150.07.00606','ALT DESTEK DEMİRİ 2294×170×50 SİYAH','1 ADET',[]]],'M'],
+ ['Cam',[['150.21.…','Füme cam raflar (2 kalem)','2 ADET',[]]],'M',1],
+ ['Hırdavat',[['150.10 / .08 / .17','Menteşe, minifix, vida, kavela (11 kalem)','—',[]]],'M',1],
+ ['Tutkal ve silikon',[['150.15.…','Tutkal, silikon (4 kalem)','0,76 KG',[]]],'M',1],
+ ['Ambalaj',[['150.20.…','Karton, strafor, köşe koruyucu (7 kalem)','—',[]]],'M',1],
+ ['11 işlem · reçetede 92 satır',[
+   ['100','PANEL KESİM <small>· sıra no 0–2</small>','18 kez',[]],
+   ['101','PANEL BANTLAMA <small>· sıra no 1</small>','8 kez',[]],
+   ['102','PANEL DELİK <small>· sıra no 2–4</small>','10 kez',[]],
+   ['103','PANEL FREZE <small>· sıra no 2–3</small>','2 kez',[]],
+   ['105','PANEL 45 YATAR <small>· sıra no 1–2</small>','2 kez',[]],
+   ['106','PANEL EL ZIMPARA <small>· sıra no 3–6</small>','10 kez',[]],
+   ['108','PANEL BOYAHANE <small>· sıra no 4–7</small>','10 kez',[]],
+   ['109','PANEL MONTAJ <small>· sıra no 5–8</small>','10 kez',[]],
+   ['110','PANEL AMBALAJ <small>· sıra no 6–9</small>','10 kez',[]],
+   ['111','PANEL KALINLAŞTIRMA <small>· sıra no 1–3</small>','10 kez',[]],
+   ['113','PANEL SIVAMA-EĞRİ KENAR BANT <small>· sıra no 4–5</small>','2 kez',[]]],'O',1],
 ];
-function renderBom(box){box.innerHTML='';B.forEach(g=>{const d=el('div','bomg');d.appendChild(el('h4','',ic({Mamul:'box',Porselen:'grid','Ahşap levha':'layers',Boya:'droplet',Metal:'nut'}[g[0]]||'ban')+g[0]));
+const SEC={P:['box','Ürün ve parçaları','ne üretiliyor'],M:['layers','Malzemeler','neyle üretiliyor'],O:['flow','Operasyonlar','hangi işlemlerden geçiyor']};
+const BIC={Mamul:'box',Porselen:'grid','Ahşap levha':'layers',Boya:'droplet',Metal:'nut',Cam:'table','Hırdavat':'wrench','Tutkal ve silikon':'droplet',Ambalaj:'box'};
+function renderBom(box){box.innerHTML='';let cs='';B.forEach(g=>{if(g[2]!==cs){cs=g[2];const S=SEC[cs];box.appendChild(el('div','bsec '+cs,ic(S[0])+'<span>'+S[1]+'</span><small>'+S[2]+'</small>'))}const d=el('div','bomg '+g[2]);d.appendChild(el('h4','',ic(BIC[g[0]]||(g[2]==='O'?'flow':'layers'))+'<span>'+g[0]+'</span>'+(g[3]?'<span class="tag t-mute">CRM\'de karşılığı yok</span>':'')));
   g[1].forEach(l=>{const r=el('div','bl','<span class="mono">'+l[0]+'</span><span class="nm">'+l[1]+'</span><span class="q">'+l[2]+'</span>');r._links=l[3];d.appendChild(r);if(l[4]){r.classList.add('exp');r.setAttribute('role','button');r.tabIndex=0;r.querySelector('.nm').insertAdjacentHTML('afterbegin','<span class="chev">'+ic('chev')+'</span>');const k=el('div','kids');k.hidden=true;l[4].forEach(c=>{const x=el('div','bl sub','<span class="mono">'+c[0]+'</span><span class="nm">'+c[1]+'</span><span class="q">'+c[2]+'</span>');x._links=[];k.appendChild(x)});d.appendChild(k);const t=()=>{k.hidden=!k.hidden;r.classList.toggle('open',!k.hidden);r.querySelector('.nm small').textContent=k.hidden?'· aç':'· kapat';wires()};r.onclick=t;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}});box.appendChild(d)})}
 renderBom($('#bom'));renderBom($('#bom2'));
 
@@ -452,7 +473,7 @@ function wires(){const svg=$('#wires'),m=$('#map');svg.innerHTML='';if(!active)r
   $$('#bom .bl.hit').forEach(r=>{const b=r.getBoundingClientRect();
     const x1=a.right-mr.left,y1=a.top+a.height/2-mr.top,x2=b.left-mr.left,y2=b.top+b.height/2-mr.top,c=(x2-x1)/2;
     const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1},${y1} C${x1+c},${y1} ${x2-c},${y2} ${x2},${y2}`);svg.appendChild(p)})}
-addEventListener('resize',wires);
+addEventListener('resize',wires);addEventListener('scroll',()=>{if(active)requestAnimationFrame(wires)},{passive:true});
 
 /* 4: variant change */
 function variant(){const ch=new Set(),why=[];
